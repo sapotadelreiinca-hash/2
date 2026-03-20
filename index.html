@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrenador del Capitán Interior</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .phase-card { transition: all 0.3s ease; }
+        .phase-card:hover { transform: translateY(-5px); }
+        .hidden { display: none; }
+        .correct { background-color: #d1fae5; border-color: #10b981; }
+        .incorrect { background-color: #fee2e2; border-color: #ef4444; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans text-slate-800">
+
+    <div class="max-w-2xl mx-auto p-4 md:p-8">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-indigo-700 mb-2">⚓ ¡Despierta a tu Capitán!</h1>
+            <p class="text-slate-600 italic">Domina la técnica de Donald Meichenbaum</p>
+            <div class="mt-4 bg-indigo-100 h-2 w-full rounded-full overflow-hidden">
+                <div id="progress-bar" class="bg-indigo-600 h-full w-0 transition-all duration-500"></div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main id="app-container" class="bg-white rounded-2xl shadow-xl p-6 min-h-[400px] flex flex-col justify-center">
+            
+            <!-- Pantalla de Inicio -->
+            <div id="start-screen" class="text-center">
+                <div class="text-6xl mb-4">🧠</div>
+                <h2 class="text-2xl font-bold mb-4">¿Listo para el entrenamiento?</h2>
+                <p class="mb-6 text-slate-600 text-lg">Vamos a comprobar si has aprendido a silenciar el caos y activar tu guía interna.</p>
+                <button onclick="nextStep('game1')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-transform active:scale-95">
+                    Comenzar Desafío
+                </button>
+            </div>
+
+            <!-- Juego 1: Ordenar Fases -->
+            <div id="game1" class="hidden">
+                <h2 class="text-xl font-bold mb-4 text-center">Misión 1: El Orden del Capitán</h2>
+                <p class="text-sm text-slate-500 mb-6 text-center">Ordena las 5 fases de Meichenbaum desde "Ver a otro" hasta "Hablar en mi mente".</p>
+                
+                <div id="phases-list" class="space-y-3">
+                    <!-- Items se generan con JS -->
+                </div>
+
+                <div class="mt-8 text-center">
+                    <button onclick="checkGame1()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2 px-6 rounded-lg">
+                        Verificar Orden
+                    </button>
+                </div>
+            </div>
+
+            <!-- Juego 2: El Diálogo Correcto -->
+            <div id="game2" class="hidden">
+                <h2 class="text-xl font-bold mb-4 text-center">Misión 2: ¿Qué diría el Capitán?</h2>
+                <div id="scenario-box" class="p-4 bg-amber-50 rounded-xl border-l-4 border-amber-400 mb-6 italic">
+                    "Te has sentado a organizar tus papeles y, de repente, recibes una notificación en el móvil que te distrae..."
+                </div>
+                <div class="space-y-4">
+                    <button onclick="selectOption(false)" class="w-full p-4 text-left border-2 rounded-xl hover:border-indigo-400 transition-colors">
+                        A) "Soy un desastre, otra vez me he distraído. Nunca voy a terminar esto."
+                    </button>
+                    <button onclick="selectOption(true)" class="w-full p-4 text-left border-2 rounded-xl hover:border-indigo-400 transition-colors">
+                        B) "Me distraje con el móvil. No pasa nada, lo dejo a un lado y sigo con el siguiente papel."
+                    </button>
+                    <button onclick="selectOption(false)" class="w-full p-4 text-left border-2 rounded-xl hover:border-indigo-400 transition-colors">
+                        C) "Mejor miro el móvil 5 minutos, me lo merezco por haber empezado."
+                    </button>
+                </div>
+            </div>
+
+            <!-- Juego 3: Feedback y Resumen -->
+            <div id="result-screen" class="hidden text-center">
+                <div id="final-icon" class="text-6xl mb-4">🏆</div>
+                <h2 class="text-2xl font-bold mb-2">¡Entrenamiento Completado!</h2>
+                <p id="final-message" class="text-slate-600 mb-8"></p>
+                <div class="bg-indigo-50 p-6 rounded-2xl text-left mb-6">
+                    <h3 class="font-bold text-indigo-800 mb-2 underline text-center">Tu Chuleta de Superpoderes:</h3>
+                    <ul class="text-sm space-y-2">
+                        <li>👀 <strong>Fase 1:</strong> Observo al experto.</li>
+                        <li>🗣️ <strong>Fase 2:</strong> Alguien me guía mientras yo hago.</li>
+                        <li>📢 <strong>Fase 3:</strong> Yo me guío en voz alta (¡sin vergüenza!).</li>
+                        <li>🤫 <strong>Fase 4:</strong> Susurro para internalizar.</li>
+                        <li>💭 <strong>Fase 5:</strong> Mi capitán interior me guía en silencio.</li>
+                    </ul>
+                </div>
+                <button onclick="location.reload()" class="text-indigo-600 font-semibold hover:underline">Repetir Entrenamiento</button>
+            </div>
+
+        </main>
+
+        <footer class="mt-8 text-center text-slate-400 text-xs">
+            Basado en la técnica de Donald Meichenbaum | Capítulo 3
+        </footer>
+    </div>
+
+    <script>
+        const phasesData = [
+            { id: 1, name: "Modelado (Observar a otro)", correctPos: 0 },
+            { id: 2, name: "Guía Externa (Otro me habla)", correctPos: 1 },
+            { id: 3, name: "Autoinstrucción Voz Alta", correctPos: 2 },
+            { id: 4, name: "Autoinstrucción Susurrada", correctPos: 3 },
+            { id: 5, name: "Diálogo Interno (Pensado)", correctPos: 4 }
+        ];
+
+        let currentPhases = [...phasesData].sort(() => Math.random() - 0.5);
+
+        function renderPhases() {
+            const container = document.getElementById('phases-list');
+            container.innerHTML = '';
+            currentPhases.forEach((phase, index) => {
+                container.innerHTML += `
+                    <div draggable="true" 
+                         ondragstart="drag(event, ${index})" 
+                         ondrop="drop(event, ${index})" 
+                         ondragover="allowDrop(event)"
+                         class="phase-card p-3 border-2 border-slate-200 rounded-lg bg-white cursor-move flex items-center shadow-sm">
+                        <span class="bg-slate-100 text-slate-400 w-6 h-6 flex items-center justify-center rounded-full mr-3 text-xs">${index + 1}</span>
+                        ${phase.name}
+                    </div>
+                `;
+            });
+        }
+
+        let draggedIndex = null;
+        function drag(ev, index) { draggedIndex = index; }
+        function allowDrop(ev) { ev.preventDefault(); }
+        function drop(ev, index) {
+            ev.preventDefault();
+            const movedItem = currentPhases.splice(draggedIndex, 1)[0];
+            currentPhases.splice(index, 0, movedItem);
+            renderPhases();
+        }
+
+        function checkGame1() {
+            let isCorrect = true;
+            currentPhases.forEach((phase, index) => {
+                if (phase.correctPos !== index) isCorrect = false;
+            });
+
+            if (isCorrect) {
+                showMessage("¡Perfecto! El orden es la clave del éxito.", "success");
+                setTimeout(() => nextStep('game2'), 1500);
+            } else {
+                showMessage("Casi... Recuerda: empezamos fuera y terminamos dentro de la cabeza.", "error");
+            }
+        }
+
+        function selectOption(isCorrect) {
+            if (isCorrect) {
+                showMessage("¡Exacto! El capitán interno es amable pero firme.", "success");
+                setTimeout(() => nextStep('result-screen'), 1500);
+            } else {
+                showMessage("Esa voz suena más a crítico que a capitán. ¡Prueba otra vez!", "error");
+            }
+        }
+
+        function showMessage(text, type) {
+            const msg = document.createElement('div');
+            msg.className = `fixed top-4 left-1/2 -translate-x-1/2 p-4 rounded-xl shadow-2xl text-white font-bold transition-all z-50 ${type === 'success' ? 'bg-emerald-500' : 'bg-rose-500'}`;
+            msg.innerText = text;
+            document.body.appendChild(msg);
+            setTimeout(() => msg.remove(), 2000);
+        }
+
+        function nextStep(stepId) {
+            document.querySelectorAll('#app-container > div').forEach(div => div.classList.add('hidden'));
+            document.getElementById(stepId).classList.remove('hidden');
+            
+            // Actualizar barra progreso
+            const progressMap = { 'start-screen': 0, 'game1': 33, 'game2': 66, 'result-screen': 100 };
+            document.getElementById('progress-bar').style.width = progressMap[stepId] + '%';
+
+            if (stepId === 'game1') renderPhases();
+            if (stepId === 'result-screen') {
+                document.getElementById('final-message').innerText = "Has demostrado que sabes cómo entrenar a tu capitán. Ahora el reto es usarlo en tu próxima 'batalla de papeles'.";
+            }
+        }
+    </script>
+</body>
+</html>
